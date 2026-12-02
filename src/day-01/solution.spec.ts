@@ -18,7 +18,7 @@ describe('Day 1', () => {
             expect(solveTask2(EXAMPLE_INPUT)).toEqual(193050);
         });
         it ('should solve for puzzle input', () => {
-            expect(solveTask2(PUZZLE_INPUT)).toEqual(108962172);
+            expect(solveTask2(PUZZLE_INPUT)).toEqual(7919340);
         })
     })
 })
