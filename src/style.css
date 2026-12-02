@@ -1,0 +1,55 @@
+body {
+  background-color: #0f0f23;
+  color: #cccccc;
+  font-family: "Source Code Pro", monospace;
+  font-weight: 300;
+  font-size: 14pt;
+  margin: 8px;
+}
+
+header {
+  display: grid;
+  width: 100%;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto;
+
+  span {
+    margin-left: auto;
+  }
+
+  a {
+    display: inline-block;
+    text-decoration: none;
+    cursor: pointer;
+    color: #00cc00;
+    text-shadow: 0 0 2px #00cc00, 0 0 5px #00cc00;
+
+    &.main-header {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    &.subheader {
+      grid-column: 1;
+      grid-row: 2;
+      margin-left: auto;
+    }
+  }
+}
+
+
+.stars {
+  color: gold;
+}
+
+li {
+  display: block;
+
+  a {
+    display: inline-block;
+    text-decoration: none;
+    color: #00cc00;
+    cursor: pointer;
+    /*text-shadow: 0 0 2px #00cc00, 0 0 5px #00cc00;*/
+  }
+}
