@@ -27,12 +27,12 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
             <a href="https://github.com/therrlupardo/advent-of-code-2026/blob/main/src/day-04/solution.ts">[Solution]</a>
         </li>
         <li>Day 5:
-            <span class="stars"></span>
-<!--            <a href="https://github.com/therrlupardo/advent-of-code-2026/blob/main/src/day-05/solution.ts">[Solution]</a>-->
+            <span class="stars">**</span>
+            <a href="https://github.com/therrlupardo/advent-of-code-2026/blob/main/src/day-05/solution.ts">[Solution]</a>
         </li>
         <li>Day 6:
-            <span class="stars"></span>
-<!--            <a href="https://github.com/therrlupardo/advent-of-code-2026/blob/main/src/day-06/solution.ts">[Solution]</a>-->
+            <span class="stars">**</span>
+            <a href="https://github.com/therrlupardo/advent-of-code-2026/blob/main/src/day-06/solution.ts">[Solution]</a>
         </li>
         <li>Day 7:
             <span class="stars"></span>
