@@ -1,0 +1,1 @@
+export const PUZZLE_INPUT = `[*9] [0->5] [1->9] [*6] [9] [/2] [6] [oct] [bksp]`;
