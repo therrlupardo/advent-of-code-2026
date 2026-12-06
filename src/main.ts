@@ -20,11 +20,11 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
         </li>
         <li>Day 3: 
             <span class="stars">**</span>
-<!--            <a href="https://github.com/therrlupardo/advent-of-code-2026/blob/main/src/day-03/solution.ts">[Solution]</a>-->
+            <a href="https://github.com/therrlupardo/advent-of-code-2026/blob/main/src/day-03/solution.ts">[Solution]</a>
         </li>
         <li>Day 4:
-            <span class="stars"></span>
-<!--            <a href="https://github.com/therrlupardo/advent-of-code-2026/blob/main/src/day-04/solution.ts">[Solution]</a>-->
+            <span class="stars">**</span>
+            <a href="https://github.com/therrlupardo/advent-of-code-2026/blob/main/src/day-04/solution.ts">[Solution]</a>
         </li>
         <li>Day 5:
             <span class="stars"></span>
