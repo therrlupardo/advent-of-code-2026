@@ -39,8 +39,8 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
             <a href="https://github.com/therrlupardo/advent-of-code-2026/blob/main/src/day-07/solution.ts">[Solution]</a>
         </li>
         <li>Day 8:
-            <span class="stars"></span>
-<!--            <a href="https://github.com/therrlupardo/advent-of-code-2026/blob/main/src/day-08/solution.ts">[Solution]</a>-->
+            <span class="stars">**</span>
+            <a href="https://github.com/therrlupardo/advent-of-code-2026/blob/main/src/day-08/solution.ts">[Solution]</a>
         </li>
         <li>Day 9:
             <span class="stars"></span>
