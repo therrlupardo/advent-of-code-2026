@@ -54,8 +54,69 @@ function getNonCrystalNeighborsOf(field: Position, board: Board): Position[] {
     return getNeighborsOf(field).filter(position => board[position.x][position.y] !== CRYSTAL);
 }
 
-export function solveTask2(input: string): string {
-    throw new Error('Not implemented yet')
+export function solveTask2(input: string): number {
+    const boards: Board[] = inputToBoards(input);
+    return boards.map(board => {
+        // printBoard(board);
+        const result = calculateDistancesInParallelBoards(board);
+        console.log(result);
+        return result;
+    }).reduce((a, b) => a * b, 1);
+}
+
+function positionsToParallelPositionString(positions: Position[]): string {
+    return positions.map(positionToString).join('|');
+}
+
+function parallelPositionStringToPositions(parallelPositionString: string): Position[] {
+    return parallelPositionString.split('|').map(entry => {
+        const [x,y] = entry.split(';').map(Number);
+        return {x,y};
+    })
+}
+
+function fieldsToCheck(robots: Position[], board: Field[][]) {
+    const directions = [{x: -1, y: 0}, {x: 1, y: 0}, {x: 0, y: 1}, {x: 0, y: -1}];
+    return directions.map(direction => {
+        return robots.map(robot => {
+            if (board[robot.x + direction.x][robot.y + direction.y] !== CRYSTAL) {
+                return {x: robot.x + direction.x, y: robot.y + direction.y};
+            }
+            return robot;
+        })
+    });
+}
+
+export function calculateDistancesInParallelBoards(board: Board): number {
+    const distanceMap = new Map<string, number>();
+    // printBoard(board);
+    let robots = findPositionsOf(ROBOT, board);
+    const shelters = findPositionsOf(SHELTER, board);
+    let distance = 0;
+    distanceMap.set(positionsToParallelPositionString(robots), distance);
+    let toCheck = fieldsToCheck(robots, board).map(positionsToParallelPositionString);
+    while (!distanceMap.has(positionsToParallelPositionString(shelters))) {
+        let newCheck = new Set<string>();
+        distance++;
+        // console.log(toCheck);
+        toCheck.forEach(check => {
+            if (!distanceMap.has(check)) {
+                distanceMap.set(check, distance);
+                fieldsToCheck(parallelPositionStringToPositions(check), board).forEach(newFields => {
+                    newCheck.add(positionsToParallelPositionString(newFields));
+                })
+            }
+        })
+
+        toCheck = [...newCheck.values()];
+
+
+        // if (distance > 25) {
+        //     throw new Error('out of range');
+        // }
+
+    }
+    return distanceMap.get(positionsToParallelPositionString(shelters))!;
 }
 
 function printBoard(board: Board): void {
@@ -83,13 +144,14 @@ export type Field = CRYSTAL | SHELTER | ROBOT | PATH;
 export type Board = Field[][];
 export type Position = { x: number, y: number };
 export type PositionString = `${number};${number}`;
+
 // endregion types
 
 function positionToString(position: Position): PositionString {
     return `${position.x};${position.y}`;
 }
 
-function stringToPosition(positionString: PositionString) : Position {
-    const [x,y] = positionString.split(';').map(Number);
-    return {x,y}
+function stringToPosition(positionString: PositionString): Position {
+    const [x, y] = positionString.split(';').map(Number);
+    return {x, y}
 }
