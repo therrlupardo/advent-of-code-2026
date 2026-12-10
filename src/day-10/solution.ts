@@ -1,3 +1,15 @@
+/**
+ * Solution for Task 1 of Day 10 of Advent of Code 2026
+ *
+ * Input data is set of N boards, each of which contains M smaller boards - labyrinths on which robots has to navigate.
+ *
+ * In this task we have to individually solve each of smaller boards, than sum solutions per each board, then multiply results by each other.
+ *
+ * To find searched value we are using BFS algorithm, which means that we start at robot position and calculate distance from the start position to any other available position
+ * (i.e. if robot can move 1 field down from the start, then if (1,1) has 0 distance, then (2,1) has 1. If later robot can go 1 field right and 1 field down - we get (3,1)=2 and (2,2)=2.
+ * We iterate over entire board, and finally we extract distance for finish point.
+ * In each step we go 1 layer deeper, so distance is increasing after every move.
+ */
 export function solveTask1(input: string): number {
     const boards: Board[] = inputToBoards(input);
     return boards.map((board) => {
@@ -29,7 +41,7 @@ export function calculateDistancesInBoard(board: Board): number {
     return shelters.reduce((sum, position) => sum += distanceMap.get(positionToString(position)) ?? 0, 0)
 }
 
-function findPositionsOf(field: Field, board: Board): Position[] {
+export function findPositionsOf(field: Field, board: Board): Position[] {
     const positions: Position[] = [];
     for (let x = 0; x < board.length; x++) {
         for (let y = 0; y < board[x].length; y++) {
@@ -54,6 +66,30 @@ function getNonCrystalNeighborsOf(field: Position, board: Board): Position[] {
     return getNeighborsOf(field).filter(position => board[position.x][position.y] !== CRYSTAL);
 }
 
+/**
+ * Solution for Task 2 of Day 10 of Advent of Code 2026
+ *
+ * In this task we complicate things by steering all robots at the same time.
+ * We operate in quite similar way as in previous task, but here we are using location of all robots instead of using separate distance maps for all separately.
+ * We can use BFS here as well - however some of test cases are so huge, that BFS needs to use too much memory to find solutions.
+ *
+ * To improve this solution we change algorithm - instead of BFS we will use A*.
+ * In this algorithm we operate on few variables:
+ * * g - distance we already traveled
+ * * h - heuristic, in our case the lowest number of steps we have to take to reach our goal - so length of longest distance between any of robots and it's shelter
+ * * f = g + h
+ *
+ * We are running (kind of) infinite loop here by iterating over buckets.
+ * Bucket is representation of map, where key is f (so predicted total path), and value is points that may be using this path.
+ * We iterate over buckets, from smallest f to biggest.
+ * In each loop we check, if currently checked point gives us better or worse g then one that we already found for this point.
+ * If it is worse, we skip it and all paths that would come from this.
+ * If it is better, we fill buckets with new values, based on g that we have.
+ * We iterate until all robots reach shelters at the same time.
+ * As we go layer by layer, then first solution found has to be optimal one, and therefore solution for our task
+ *
+ * When we have solutions for all boards, we multiply them by each other and that's solution for entire task.Ľ
+ */
 export function solveTask2(input: string): number {
     const boards: Board[] = inputToBoards(input);
     return boards.map(board => {
@@ -70,8 +106,8 @@ function positionsToParallelPositionString(positions: Position[]): string {
 
 function parallelPositionStringToPositions(parallelPositionString: string): Position[] {
     return parallelPositionString.split('|').map(entry => {
-        const [x,y] = entry.split(';').map(Number);
-        return {x,y};
+        const [x, y] = entry.split(';').map(Number);
+        return {x, y};
     })
 }
 
@@ -88,40 +124,76 @@ function fieldsToCheck(robots: Position[], board: Field[][]) {
 }
 
 export function calculateDistancesInParallelBoards(board: Board): number {
-    const distanceMap = new Map<string, number>();
-    // printBoard(board);
+    const distancesFromShelters = distanceFromShelter(board);
+    const h = (robots: Position[]) =>
+        Math.max(...robots.map(r => distancesFromShelters.get(positionToString(r))!));
+
+    const buckets: string[][] = [];
+    const bestG = new Map<string, number>();
+    const push = (state: string, g: number) => {
+        const f = g + h(parallelPositionStringToPositions(state));
+        (buckets[f] ??= []).push(state);
+    };
     let robots = findPositionsOf(ROBOT, board);
     const shelters = findPositionsOf(SHELTER, board);
-    let distance = 0;
-    distanceMap.set(positionsToParallelPositionString(robots), distance);
-    let toCheck = fieldsToCheck(robots, board).map(positionsToParallelPositionString);
-    while (!distanceMap.has(positionsToParallelPositionString(shelters))) {
-        let newCheck = new Set<string>();
-        distance++;
-        // console.log(toCheck);
-        toCheck.forEach(check => {
-            if (!distanceMap.has(check)) {
-                distanceMap.set(check, distance);
-                fieldsToCheck(parallelPositionStringToPositions(check), board).forEach(newFields => {
-                    newCheck.add(positionsToParallelPositionString(newFields));
-                })
+
+    const start = positionsToParallelPositionString(robots);
+    bestG.set(start, 0);
+    push(start, 0);
+    const goal = positionsToParallelPositionString(shelters);
+
+    while(true) {
+        for (let f = 0; f < buckets.length; f++) {
+            const bucket = buckets[f];
+            if (!bucket) continue;
+            while (bucket.length > 0) {
+                const state = bucket.pop()!;
+                const robotPositions = parallelPositionStringToPositions(state);
+                const g = f - h(robotPositions);
+                if (g > bestG.get(state)!) continue;
+
+                if (state === goal) {
+                    // console.log('Found matching state', {state, goal, g, f, h, buckets});
+                    return g;
+                }
+
+                fieldsToCheck(robotPositions, board).forEach(next => {
+                    const key = positionsToParallelPositionString(next);
+                    const old = bestG.get(key);
+                    if (old === undefined || g + 1 < old) {
+                        bestG.set(key, g + 1);
+                        push(key, g + 1);
+                    }
+                });
+
+
             }
-        })
-
-        toCheck = [...newCheck.values()];
-
-
-        // if (distance > 25) {
-        //     throw new Error('out of range');
-        // }
-
+        }
     }
-    return distanceMap.get(positionsToParallelPositionString(shelters))!;
 }
 
-function printBoard(board: Board): void {
-    console.log(board.map(line => line.join('')).join('\n'));
+export function distanceFromShelter(board: Board): Map<PositionString, number> {
+    const distanceMap = new Map<PositionString, number>();
+    const shelters = findPositionsOf(SHELTER, board);
+    shelters.forEach(shelter => {
+        let distance = 0;
+        distanceMap.set(positionToString(shelter), distance);
+        let toCheck = getNonCrystalNeighborsOf(shelter, board);
+        while (toCheck.length > 0) {
+            let newCheck = new Set<PositionString>();
+            distance++;
+            toCheck.forEach(check => {
+                if (!distanceMap.has(positionToString(check))) {
+                    distanceMap.set(positionToString(check), distance);
+                    getNonCrystalNeighborsOf(check, board).forEach(n => newCheck.add(positionToString(n)));
+                }
+            })
+            toCheck = [...newCheck.values()].map(stringToPosition);
+        }
+    })
+    return distanceMap;
 }
+
 
 export function inputToBoards(input: string): Board[] {
     return input.split('\n\n')
